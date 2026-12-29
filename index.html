@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crimson Blossom</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <style>
     * {
       margin: 0;
@@ -18,7 +15,7 @@
       background: #060003;
       min-height: 100vh;
       overflow: hidden;
-      font-family: "Playfair Display", Georgia, serif;
+      font-family: system-ui, -apple-system, sans-serif;
     }
 
     .room {
@@ -27,7 +24,7 @@
       height: 100vh;
       overflow: hidden;
       background:
-        radial-gradient(circle at 50% 48%, rgba(165, 12, 48, 0.32) 0%, rgba(72, 4, 20, 0.22) 38%, rgba(6, 0, 3, 1) 78%);
+        radial-gradient(circle at 50% 48%, rgba(165, 12, 48, 0.34) 0%, rgba(72, 4, 20, 0.24) 38%, rgba(6, 0, 3, 1) 78%);
     }
 
     .room-light {
@@ -43,71 +40,37 @@
       50% { opacity: 1; transform: scale(1.06); }
     }
 
-    /* Romantic Title */
-    .title {
-      position: fixed;
-      top: 28px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(2rem, 4.5vw, 3.4rem);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #fff2f5;
-      text-shadow:
-        0 0 14px rgba(255, 46, 99, 0.55),
-        0 0 32px rgba(255, 23, 68, 0.35);
-      z-index: 20;
-      pointer-events: none;
-      white-space: nowrap;
-      opacity: 0;
-      animation: titleFade 1.8s ease-out 0.3s forwards;
-    }
-
-    .title span {
-      font-style: italic;
-      color: #ff2e63;
-      text-shadow:
-        0 0 16px rgba(255, 46, 99, 0.8),
-        0 0 38px rgba(255, 23, 68, 0.5);
-    }
-
-    @keyframes titleFade {
-      from { opacity: 0; transform: translate(-50%, -10px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-
     /* Top Sound Button */
     .top-controls {
       position: fixed;
-      top: 24px;
-      right: 24px;
-      z-index: 25;
+      top: 22px;
+      right: 22px;
+      z-index: 30;
     }
 
     .sound-toggle {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 110, 145, 0.35);
-      background: rgba(24, 3, 10, 0.65);
+      border: 1px solid rgba(255, 110, 145, 0.4);
+      background: rgba(24, 3, 10, 0.72);
       color: #ff99b0;
       display: grid;
       place-items: center;
       cursor: pointer;
       backdrop-filter: blur(8px);
-      transition: 0.25s ease;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
     .sound-toggle:hover {
-      background: rgba(225, 29, 72, 0.3);
-      border-color: rgba(255, 140, 165, 0.75);
-      transform: scale(1.06);
+      background: rgba(225, 29, 72, 0.35);
+      border-color: rgba(255, 140, 165, 0.85);
+      transform: scale(1.08);
     }
 
     .sound-icon {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
     }
 
     .hidden {
@@ -121,7 +84,7 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 8;
+      z-index: 12;
     }
 
     /* Garden Layer */
@@ -130,15 +93,18 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 5;
+      z-index: 6;
       pointer-events: none;
     }
 
     .flower {
       position: absolute;
-      bottom: -8px;
+      bottom: -10px;
       transform-origin: bottom center;
       will-change: transform, opacity;
+      pointer-events: auto;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
       opacity: 0;
       animation:
         emergeFromDark var(--grow-dur, 2.8s) cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards,
@@ -146,19 +112,28 @@
     }
 
     .flower.bg {
-      filter: blur(0.4px) drop-shadow(0 0 12px rgba(255, 35, 85, 0.45));
-      z-index: 3;
+      filter: blur(0.3px) drop-shadow(0 0 14px rgba(255, 35, 85, 0.45));
+      z-index: 4;
     }
 
     .flower.fg {
-      filter: drop-shadow(0 0 22px rgba(255, 45, 95, 0.65));
-      z-index: 6;
+      filter: drop-shadow(0 0 24px rgba(255, 45, 95, 0.7));
+      z-index: 8;
+    }
+
+    /* Inner wrapper for touch/hover reaction so it doesn't fight sway/emerge */
+    .flower-react {
+      width: 100%;
+      height: 100%;
+      transform-origin: bottom center;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
     .flower svg {
       display: block;
       width: 100%;
-      height: auto;
+      height: 100%;
       overflow: visible;
     }
 
@@ -215,17 +190,16 @@
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(to top, rgba(6, 0, 3, 0.92) 0%, rgba(6, 0, 3, 0.15) 26%, transparent 55%),
-        radial-gradient(ellipse at center, transparent 48%, rgba(4, 0, 2, 0.78) 100%);
+        linear-gradient(to top, rgba(6, 0, 3, 0.9) 0%, rgba(6, 0, 3, 0.14) 24%, transparent 52%),
+        radial-gradient(ellipse at center, transparent 48%, rgba(4, 0, 2, 0.76) 100%);
       pointer-events: none;
-      z-index: 9;
+      z-index: 15;
     }
   </style>
 </head>
 <body>
   <main class="room" id="room">
     <div class="room-light" id="roomLight"></div>
-    <h1 class="title">Crimson <span>Blossom</span></h1>
 
     <header class="top-controls">
       <button class="sound-toggle" id="soundToggle" aria-label="Toggle Sound Effects" title="Sound Effects (ON/OFF)">
@@ -247,22 +221,20 @@
   </main>
 
   <script>
-    // Build the staggered field of crimson flowers matching the video progression
+    // 1. Responsive flower layout (scales cleanly on both mobile & desktop)
     const garden = document.getElementById("garden");
 
     const flowers = [
-      // First central flower that rises out of the darkness
-      { left: "49%", width: "130px", height: "380px", delay: 0.4, grow: 2.6, sway: 5.4, opacity: 0.92, layer: "bg" },
-      // Background cluster appearing slowly one by one
-      { left: "34%", width: "92px",  height: "280px", delay: 1.6, grow: 2.4, sway: 6.1, opacity: 0.68, layer: "bg" },
-      { left: "61%", width: "98px",  height: "305px", delay: 2.2, grow: 2.5, sway: 5.8, opacity: 0.72, layer: "bg" },
-      { left: "26%", width: "106px", height: "315px", delay: 2.9, grow: 2.7, sway: 6.4, opacity: 0.78, layer: "bg" },
-      { left: "43%", width: "86px",  height: "320px", delay: 3.4, grow: 2.4, sway: 5.2, opacity: 0.65, layer: "bg" },
-      { left: "55%", width: "82px",  height: "255px", delay: 4.0, grow: 2.3, sway: 6.6, opacity: 0.60, layer: "bg" },
-      { left: "68%", width: "108px", height: "295px", delay: 4.6, grow: 2.6, sway: 5.7, opacity: 0.74, layer: "bg" },
-      // Two big hero foreground blooms (left & right)
-      { left: "29%", width: "260px", height: "390px", delay: 3.8, grow: 2.8, sway: 5.9, opacity: 1.0,  layer: "fg" },
-      { left: "78%", width: "230px", height: "410px", delay: 5.2, grow: 2.9, sway: 6.2, opacity: 1.0,  layer: "fg" }
+      { left: "49%", width: "clamp(140px, 16vw, 310px)", height: "clamp(380px, 76vh, 800px)", delay: 0.3, grow: 2.5, sway: 5.4, opacity: 0.94, layer: "bg" },
+      { left: "34%", width: "clamp(100px, 12vw, 230px)", height: "clamp(280px, 56vh, 610px)", delay: 1.4, grow: 2.4, sway: 6.1, opacity: 0.72, layer: "bg" },
+      { left: "62%", width: "clamp(108px, 13vw, 245px)", height: "clamp(305px, 60vh, 650px)", delay: 2.0, grow: 2.5, sway: 5.8, opacity: 0.75, layer: "bg" },
+      { left: "20%", width: "clamp(115px, 14vw, 260px)", height: "clamp(310px, 62vh, 670px)", delay: 2.6, grow: 2.6, sway: 6.4, opacity: 0.80, layer: "bg" },
+      { left: "42%", width: "clamp(95px, 11vw, 215px)",  height: "clamp(320px, 64vh, 690px)", delay: 3.1, grow: 2.3, sway: 5.2, opacity: 0.68, layer: "bg" },
+      { left: "56%", width: "clamp(92px, 10.5vw, 205px)", height: "clamp(260px, 52vh, 570px)", delay: 3.7, grow: 2.2, sway: 6.6, opacity: 0.64, layer: "bg" },
+      { left: "70%", width: "clamp(112px, 13.5vw, 255px)", height: "clamp(295px, 58vh, 640px)", delay: 4.2, grow: 2.5, sway: 5.7, opacity: 0.76, layer: "bg" },
+      // Two hero foreground blooms
+      { left: "28%", width: "clamp(220px, 23vw, 440px)", height: "clamp(390px, 74vh, 790px)", delay: 3.4, grow: 2.7, sway: 5.9, opacity: 1.0,  layer: "fg" },
+      { left: "79%", width: "clamp(210px, 22vw, 420px)", height: "clamp(405px, 78vh, 830px)", delay: 4.7, grow: 2.8, sway: 6.2, opacity: 1.0,  layer: "fg" }
     ];
 
     function createFlowerSVG(id) {
@@ -313,16 +285,13 @@
             </radialGradient>
           </defs>
 
-          <!-- Stem -->
           <path class="stem-line" d="M120 420 Q116 280 120 122" stroke="url(#stemGrad-${id})" stroke-width="5" fill="none" stroke-linecap="round" />
 
-          <!-- Leaves -->
           <path class="leaf" d="M119 325 Q80 302 68 278 Q98 286 120 312" fill="#8c1031" />
           <path class="leaf" d="M120 292 Q160 270 174 246 Q142 254 120 280" fill="#a3143a" />
           <path class="leaf" d="M119 252 Q86 232 76 212 Q102 220 120 242" fill="#b31740" />
           <path class="leaf" d="M121 224 Q152 204 162 184 Q136 192 121 214" fill="#bd1944" />
 
-          <!-- Flower Head -->
           <g class="head">
             ${petals.join("")}
             ${innerPetals.join("")}
@@ -333,21 +302,7 @@
       `;
     }
 
-    flowers.forEach((f, idx) => {
-      const el = document.createElement("div");
-      el.className = `flower ${f.layer}`;
-      el.style.left = f.left;
-      el.style.width = f.width;
-      el.style.height = f.height;
-      el.style.setProperty("--delay", `${f.delay}s`);
-      el.style.setProperty("--grow-dur", `${f.grow}s`);
-      el.style.setProperty("--sway-dur", `${f.sway}s`);
-      el.style.setProperty("--target-opacity", f.opacity);
-      el.innerHTML = createFlowerSVG(idx);
-      garden.appendChild(el);
-    });
-
-    // Floating Glowing Hearts & Fireflies
+    // 2. Canvas Floating Hearts & Burst Particles
     const canvas = document.getElementById("particles");
     const ctx = canvas.getContext("2d");
 
@@ -362,7 +317,7 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(size, size);
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = Math.max(0, alpha);
       ctx.fillStyle = color;
       ctx.shadowColor = color;
       ctx.shadowBlur = 14;
@@ -375,6 +330,7 @@
     }
 
     const particles = [];
+    const burstParticles = [];
     const colors = ["#ff2e63", "#ff5c8a", "#ff8fab", "#ff1744"];
 
     function createParticle(randomY = false) {
@@ -395,6 +351,20 @@
 
     for (let i = 0; i < 48; i++) {
       particles.push(createParticle(true));
+    }
+
+    function spawnHeartBurst(x, y, count = 6) {
+      for (let i = 0; i < count; i++) {
+        burstParticles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: -1.6 - Math.random() * 2.6,
+          size: 4 + Math.random() * 5,
+          life: 1,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
     }
 
     function animate() {
@@ -427,40 +397,156 @@
         }
       }
 
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += 0.04;
+        b.life -= 0.022;
+        if (b.life <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        drawHeart(b.x, b.y, b.size, b.color, b.life);
+      }
+
       requestAnimationFrame(animate);
     }
     animate();
 
-    // Soft ambient sound toggle (Web Audio API)
+    // 3. Clearly Audible Ambient Sound + Touch Chime (Web Audio API)
     const soundToggle = document.getElementById("soundToggle");
     const soundOnIcon = soundToggle.querySelector(".sound-on");
     const soundOffIcon = soundToggle.querySelector(".sound-off");
     let audioCtx = null;
-    let gainNode = null;
+    let masterGain = null;
+    let chimeTimer = null;
     let soundEnabled = false;
 
-    soundToggle.addEventListener("click", () => {
+    function initAudio() {
+      if (audioCtx) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0001;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 900;
+
+      masterGain.connect(filter);
+      filter.connect(audioCtx.destination);
+
+      // Warm audible ambient chord (C4, E4, G4)
+      const freqs = [261.63, 329.63, 392.0];
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const oscGain = audioCtx.createGain();
+        osc.type = idx === 0 ? "triangle" : "sine";
+        osc.frequency.value = f;
+        oscGain.gain.value = idx === 0 ? 0.08 : 0.05;
+        osc.connect(oscGain);
+        oscGain.connect(masterGain);
+        osc.start();
+      });
+    }
+
+    function playChime(noteFreq = 523.25) {
+      if (!audioCtx || !soundEnabled) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(noteFreq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.9);
+    }
+
+    function startAmbientChimes() {
+      if (chimeTimer) return;
+      const notes = [523.25, 659.25, 783.99, 587.33];
+      chimeTimer = setInterval(() => {
+        if (soundEnabled) {
+          const n = notes[Math.floor(Math.random() * notes.length)];
+          playChime(n);
+        }
+      }, 3200);
+    }
+
+    soundToggle.addEventListener("click", async () => {
+      initAudio();
       soundEnabled = !soundEnabled;
       soundOnIcon.classList.toggle("hidden", !soundEnabled);
       soundOffIcon.classList.toggle("hidden", soundEnabled);
 
       if (soundEnabled) {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = audioCtx.createOscillator();
-          gainNode = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = 174.61;
-          gainNode.gain.value = 0.03;
-          osc.connect(gainNode);
-          gainNode.connect(audioCtx.destination);
-          osc.start();
-        } else {
-          audioCtx.resume();
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
         }
-      } else if (audioCtx) {
-        audioCtx.suspend();
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.exponentialRampToValueAtTime(0.6, now + 0.6);
+        playChime(659.25);
+        startAmbientChimes();
+      } else {
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
       }
+    });
+
+    // 4. Create flowers & attach smooth touch/hover/click movement
+    flowers.forEach((f, idx) => {
+      const el = document.createElement("div");
+      el.className = `flower ${f.layer}`;
+      el.style.left = f.left;
+      el.style.width = f.width;
+      el.style.height = f.height;
+      el.style.setProperty("--delay", `${f.delay}s`);
+      el.style.setProperty("--grow-dur", `${f.grow}s`);
+      el.style.setProperty("--sway-dur", `${f.sway}s`);
+      el.style.setProperty("--target-opacity", f.opacity);
+
+      const react = document.createElement("div");
+      react.className = "flower-react";
+      react.innerHTML = createFlowerSVG(idx);
+      el.appendChild(react);
+
+      const resetTilt = () => {
+        react.style.transform = "rotate(0deg) scale(1)";
+      };
+
+      const applyTilt = (clientX) => {
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const offset = Math.max(-1, Math.min(1, (clientX - centerX) / (rect.width * 0.6)));
+        const angle = (offset * 9).toFixed(2);
+        react.style.transform = `rotate(${angle}deg) scale(1.04)`;
+      };
+
+      el.addEventListener("pointermove", (e) => applyTilt(e.clientX));
+      el.addEventListener("pointerleave", resetTilt);
+      el.addEventListener("pointercancel", resetTilt);
+
+      el.addEventListener("pointerdown", (e) => {
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const dir = e.clientX >= centerX ? 1 : -1;
+        react.style.transform = `rotate(${dir * 10}deg) scale(1.06)`;
+        spawnHeartBurst(e.clientX, e.clientY, 7);
+        playChime(523.25 + (idx % 4) * 90);
+        setTimeout(resetTilt, 380);
+      });
+
+      garden.appendChild(el);
     });
   </script>
 </body>
