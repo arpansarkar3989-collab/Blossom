@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crimson Blossom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <style>
     * {
       margin: 0;
@@ -12,50 +15,82 @@
     }
 
     body {
-      background: #090105;
+      background: #060003;
       min-height: 100vh;
       overflow: hidden;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: "Playfair Display", Georgia, serif;
     }
 
     .room {
       position: relative;
       width: 100vw;
       height: 100vh;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
+      overflow: hidden;
       background:
-        radial-gradient(circle at 50% 45%, rgba(190, 18, 60, 0.28) 0%, rgba(88, 6, 26, 0.16) 35%, rgba(9, 1, 5, 1) 75%);
+        radial-gradient(circle at 50% 48%, rgba(165, 12, 48, 0.32) 0%, rgba(72, 4, 20, 0.22) 38%, rgba(6, 0, 3, 1) 78%);
     }
 
     .room-light {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 42%, rgba(255, 65, 108, 0.2), transparent 48%);
-      animation: breatheGlow 4.5s ease-in-out infinite;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 55, 100, 0.16), transparent 52%);
+      animation: breatheGlow 5s ease-in-out infinite;
     }
 
     @keyframes breatheGlow {
-      0%, 100% { opacity: 0.7; transform: scale(1); }
+      0%, 100% { opacity: 0.65; transform: scale(1); }
       50% { opacity: 1; transform: scale(1.06); }
     }
 
-    /* Top sound button */
+    /* Romantic Title */
+    .title {
+      position: fixed;
+      top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(2rem, 4.5vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fff2f5;
+      text-shadow:
+        0 0 14px rgba(255, 46, 99, 0.55),
+        0 0 32px rgba(255, 23, 68, 0.35);
+      z-index: 20;
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      animation: titleFade 1.8s ease-out 0.3s forwards;
+    }
+
+    .title span {
+      font-style: italic;
+      color: #ff2e63;
+      text-shadow:
+        0 0 16px rgba(255, 46, 99, 0.8),
+        0 0 38px rgba(255, 23, 68, 0.5);
+    }
+
+    @keyframes titleFade {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Top Sound Button */
     .top-controls {
       position: fixed;
-      top: 20px;
-      right: 20px;
-      z-index: 20;
+      top: 24px;
+      right: 24px;
+      z-index: 25;
     }
 
     .sound-toggle {
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 120, 150, 0.35);
-      background: rgba(30, 4, 14, 0.65);
+      border: 1px solid rgba(255, 110, 145, 0.35);
+      background: rgba(24, 3, 10, 0.65);
       color: #ff99b0;
       display: grid;
       place-items: center;
@@ -66,8 +101,8 @@
 
     .sound-toggle:hover {
       background: rgba(225, 29, 72, 0.3);
-      border-color: rgba(255, 140, 165, 0.7);
-      transform: scale(1.05);
+      border-color: rgba(255, 140, 165, 0.75);
+      transform: scale(1.06);
     }
 
     .sound-icon {
@@ -79,80 +114,111 @@
       display: none;
     }
 
-    /* Title */
-    .title {
-      position: fixed;
-      top: 26px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: rgba(255, 235, 240, 0.9);
-      font-size: 1.5rem;
-      letter-spacing: 0.08em;
-      font-weight: 600;
-      text-shadow: 0 0 18px rgba(255, 45, 85, 0.65);
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .title span {
-      color: #ff2e63;
-    }
-
-    /* Particles canvas */
+    /* Hearts & Fireflies Canvas */
     canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 5;
+      z-index: 8;
     }
 
-    /* Flower Container */
-    .flower-wrap {
-      position: relative;
-      z-index: 4;
-      width: 240px;
-      height: 440px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      margin-bottom: 4vh;
+    /* Garden Layer */
+    .garden {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .flower {
+      position: absolute;
+      bottom: -8px;
       transform-origin: bottom center;
-      animation: sway 5.5s ease-in-out infinite;
+      will-change: transform, opacity;
+      opacity: 0;
+      animation:
+        emergeFromDark var(--grow-dur, 2.8s) cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards,
+        sway var(--sway-dur, 5.5s) ease-in-out calc(var(--delay, 0s) + var(--grow-dur, 2.8s)) infinite;
+    }
+
+    .flower.bg {
+      filter: blur(0.4px) drop-shadow(0 0 12px rgba(255, 35, 85, 0.45));
+      z-index: 3;
+    }
+
+    .flower.fg {
+      filter: drop-shadow(0 0 22px rgba(255, 45, 95, 0.65));
+      z-index: 6;
+    }
+
+    .flower svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .flower .stem-line {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawStem var(--grow-dur, 2.8s) ease-out var(--delay, 0s) forwards;
+    }
+
+    .flower .leaf {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.2);
+      animation: unfurlLeaf 1.2s ease-out calc(var(--delay, 0s) + 0.9s) forwards;
+    }
+
+    .flower .head {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.05) rotate(-18deg);
+      animation: bloomOpen 1.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--delay, 0s) + 1.1s) forwards;
+    }
+
+    @keyframes emergeFromDark {
+      0% { opacity: 0; transform: translateX(-50%) translateY(45px) scaleY(0.75); }
+      30% { opacity: 0.9; }
+      100% { opacity: var(--target-opacity, 1); transform: translateX(-50%) translateY(0) scaleY(1); }
+    }
+
+    @keyframes drawStem {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes unfurlLeaf {
+      0% { opacity: 0; transform: scale(0.2); }
+      100% { opacity: 0.9; transform: scale(1); }
+    }
+
+    @keyframes bloomOpen {
+      0% { opacity: 0; transform: scale(0.05) rotate(-18deg); }
+      65% { opacity: 1; transform: scale(1.06) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
     }
 
     @keyframes sway {
-      0%, 100% { transform: rotate(-2.2deg); }
-      50% { transform: rotate(2.2deg); }
+      0%, 100% { transform: translateX(-50%) rotate(-1.8deg); }
+      50% { transform: translateX(-50%) rotate(1.8deg); }
     }
 
-    .flower-svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      filter: drop-shadow(0 0 18px rgba(255, 40, 90, 0.45));
-    }
-
-    .blossom-head {
-      transform-origin: 120px 150px;
-      animation: bloomPulse 3.8s ease-in-out infinite;
-    }
-
-    @keyframes bloomPulse {
-      0%, 100% { transform: scale(1); filter: brightness(1); }
-      50% { transform: scale(1.06); filter: brightness(1.18); }
-    }
-
-    .ground-glow {
+    /* Bottom ambient haze */
+    .dark-vignette {
       position: absolute;
-      bottom: 2vh;
-      width: 260px;
-      height: 55px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse, rgba(255, 45, 95, 0.35), transparent 70%);
-      filter: blur(8px);
-      z-index: 2;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(6, 0, 3, 0.92) 0%, rgba(6, 0, 3, 0.15) 26%, transparent 55%),
+        radial-gradient(ellipse at center, transparent 48%, rgba(4, 0, 2, 0.78) 100%);
+      pointer-events: none;
+      z-index: 9;
     }
   </style>
 </head>
@@ -175,76 +241,113 @@
       </button>
     </header>
 
+    <div class="garden" id="garden"></div>
     <canvas id="particles"></canvas>
-
-    <div class="ground-glow"></div>
-
-    <div class="flower-wrap">
-      <svg class="flower-svg" viewBox="0 0 240 440">
-        <defs>
-          <linearGradient id="stemGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ff4d79" stop-opacity="0.9" />
-            <stop offset="60%" stop-color="#9e1b3b" stop-opacity="0.85" />
-            <stop offset="100%" stop-color="#3b0714" stop-opacity="0.4" />
-          </linearGradient>
-
-          <radialGradient id="petalGrad" cx="50%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#ff99b8" />
-            <stop offset="45%" stop-color="#ff2e63" />
-            <stop offset="100%" stop-color="#7a0924" />
-          </radialGradient>
-
-          <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#fff0f5" />
-            <stop offset="50%" stop-color="#ff6b93" />
-            <stop offset="100%" stop-color="#ff1744" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-
-        <!-- Main Stem -->
-        <path d="M120 420 Q114 310 120 155" stroke="url(#stemGrad)" stroke-width="5" fill="none" stroke-linecap="round" />
-
-        <!-- Leaves -->
-        <path d="M118 330 Q78 308 66 286 Q95 292 119 318" fill="#8f1635" opacity="0.9" />
-        <path d="M120 295 Q162 272 176 250 Q145 256 121 284" fill="#a81b40" opacity="0.9" />
-        <path d="M118 255 Q86 238 78 220 Q100 226 119 246" fill="#be1f49" opacity="0.85" />
-        <path d="M121 228 Q154 210 162 192 Q138 198 121 218" fill="#c9234f" opacity="0.85" />
-
-        <!-- Blossom Head -->
-        <g class="blossom-head">
-          <!-- Back petals -->
-          <g fill="url(#petalGrad)" opacity="0.85">
-            <ellipse cx="120" cy="112" rx="16" ry="36" transform="rotate(0 120 150)" />
-            <ellipse cx="120" cy="112" rx="16" ry="36" transform="rotate(45 120 150)" />
-            <ellipse cx="120" cy="112" rx="16" ry="36" transform="rotate(90 120 150)" />
-            <ellipse cx="120" cy="112" rx="16" ry="36" transform="rotate(135 120 150)" />
-            <ellipse cx="120" cy="112" rx="16" ry="36" transform="rotate(180 120 150)" />
-            <ellipse cx="120" cy="112" rx="16" ry="36" transform="rotate(225 120 150)" />
-            <ellipse cx="120" cy="112" rx="16" ry="36" transform="rotate(270 120 150)" />
-            <ellipse cx="120" cy="112" rx="16" ry="36" transform="rotate(315 120 150)" />
-          </g>
-
-          <!-- Inner petals -->
-          <g fill="url(#petalGrad)" opacity="0.95">
-            <ellipse cx="120" cy="126" rx="11" ry="22" transform="rotate(22 120 150)" />
-            <ellipse cx="120" cy="126" rx="11" ry="22" transform="rotate(67 120 150)" />
-            <ellipse cx="120" cy="126" rx="11" ry="22" transform="rotate(112 120 150)" />
-            <ellipse cx="120" cy="126" rx="11" ry="22" transform="rotate(157 120 150)" />
-            <ellipse cx="120" cy="126" rx="11" ry="22" transform="rotate(202 120 150)" />
-            <ellipse cx="120" cy="126" rx="11" ry="22" transform="rotate(247 120 150)" />
-            <ellipse cx="120" cy="126" rx="11" ry="22" transform="rotate(292 120 150)" />
-            <ellipse cx="120" cy="126" rx="11" ry="22" transform="rotate(337 120 150)" />
-          </g>
-
-          <!-- Glowing core -->
-          <circle cx="120" cy="150" r="26" fill="url(#centerGlow)" />
-          <circle cx="120" cy="150" r="9" fill="#ffe3ec" />
-        </g>
-      </svg>
-    </div>
+    <div class="dark-vignette"></div>
   </main>
 
   <script>
+    // Build the staggered field of crimson flowers matching the video progression
+    const garden = document.getElementById("garden");
+
+    const flowers = [
+      // First central flower that rises out of the darkness
+      { left: "49%", width: "130px", height: "380px", delay: 0.4, grow: 2.6, sway: 5.4, opacity: 0.92, layer: "bg" },
+      // Background cluster appearing slowly one by one
+      { left: "34%", width: "92px",  height: "280px", delay: 1.6, grow: 2.4, sway: 6.1, opacity: 0.68, layer: "bg" },
+      { left: "61%", width: "98px",  height: "305px", delay: 2.2, grow: 2.5, sway: 5.8, opacity: 0.72, layer: "bg" },
+      { left: "26%", width: "106px", height: "315px", delay: 2.9, grow: 2.7, sway: 6.4, opacity: 0.78, layer: "bg" },
+      { left: "43%", width: "86px",  height: "320px", delay: 3.4, grow: 2.4, sway: 5.2, opacity: 0.65, layer: "bg" },
+      { left: "55%", width: "82px",  height: "255px", delay: 4.0, grow: 2.3, sway: 6.6, opacity: 0.60, layer: "bg" },
+      { left: "68%", width: "108px", height: "295px", delay: 4.6, grow: 2.6, sway: 5.7, opacity: 0.74, layer: "bg" },
+      // Two big hero foreground blooms (left & right)
+      { left: "29%", width: "260px", height: "390px", delay: 3.8, grow: 2.8, sway: 5.9, opacity: 1.0,  layer: "fg" },
+      { left: "78%", width: "230px", height: "410px", delay: 5.2, grow: 2.9, sway: 6.2, opacity: 1.0,  layer: "fg" }
+    ];
+
+    function createFlowerSVG(id) {
+      const petals = [];
+      const outerCount = 8;
+      for (let i = 0; i < outerCount; i++) {
+        const angle = (360 / outerCount) * i;
+        petals.push(`
+          <path d="M120 120 C102 90, 108 58, 120 42 C132 58, 138 90, 120 120 Z"
+                fill="url(#petalGrad-${id})"
+                transform="rotate(${angle} 120 120)" />
+        `);
+      }
+
+      const innerPetals = [];
+      for (let i = 0; i < outerCount; i++) {
+        const angle = (360 / outerCount) * i + 22.5;
+        innerPetals.push(`
+          <path d="M120 120 C108 100, 112 78, 120 68 C128 78, 132 100, 120 120 Z"
+                fill="url(#innerPetalGrad-${id})"
+                opacity="0.92"
+                transform="rotate(${angle} 120 120)" />
+        `);
+      }
+
+      return `
+        <svg viewBox="0 0 240 420" preserveAspectRatio="xMidYMax meet">
+          <defs>
+            <linearGradient id="stemGrad-${id}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff3b6b" />
+              <stop offset="55%" stop-color="#9e1237" />
+              <stop offset="100%" stop-color="#2b030e" stop-opacity="0.4" />
+            </linearGradient>
+            <radialGradient id="petalGrad-${id}" cx="50%" cy="30%" r="75%">
+              <stop offset="0%" stop-color="#ff8fab" />
+              <stop offset="45%" stop-color="#ff1f5a" />
+              <stop offset="100%" stop-color="#6b0620" />
+            </radialGradient>
+            <radialGradient id="innerPetalGrad-${id}" cx="50%" cy="30%" r="75%">
+              <stop offset="0%" stop-color="#ffc2d4" />
+              <stop offset="55%" stop-color="#ff3864" />
+              <stop offset="100%" stop-color="#8f0b2c" />
+            </radialGradient>
+            <radialGradient id="coreGlow-${id}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff0f5" />
+              <stop offset="45%" stop-color="#ff6b93" />
+              <stop offset="100%" stop-color="#ff1744" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- Stem -->
+          <path class="stem-line" d="M120 420 Q116 280 120 122" stroke="url(#stemGrad-${id})" stroke-width="5" fill="none" stroke-linecap="round" />
+
+          <!-- Leaves -->
+          <path class="leaf" d="M119 325 Q80 302 68 278 Q98 286 120 312" fill="#8c1031" />
+          <path class="leaf" d="M120 292 Q160 270 174 246 Q142 254 120 280" fill="#a3143a" />
+          <path class="leaf" d="M119 252 Q86 232 76 212 Q102 220 120 242" fill="#b31740" />
+          <path class="leaf" d="M121 224 Q152 204 162 184 Q136 192 121 214" fill="#bd1944" />
+
+          <!-- Flower Head -->
+          <g class="head">
+            ${petals.join("")}
+            ${innerPetals.join("")}
+            <circle cx="120" cy="120" r="24" fill="url(#coreGlow-${id})" />
+            <circle cx="120" cy="120" r="8" fill="#ffe6ee" />
+          </g>
+        </svg>
+      `;
+    }
+
+    flowers.forEach((f, idx) => {
+      const el = document.createElement("div");
+      el.className = `flower ${f.layer}`;
+      el.style.left = f.left;
+      el.style.width = f.width;
+      el.style.height = f.height;
+      el.style.setProperty("--delay", `${f.delay}s`);
+      el.style.setProperty("--grow-dur", `${f.grow}s`);
+      el.style.setProperty("--sway-dur", `${f.sway}s`);
+      el.style.setProperty("--target-opacity", f.opacity);
+      el.innerHTML = createFlowerSVG(idx);
+      garden.appendChild(el);
+    });
+
+    // Floating Glowing Hearts & Fireflies
     const canvas = document.getElementById("particles");
     const ctx = canvas.getContext("2d");
 
@@ -262,7 +365,7 @@
       ctx.globalAlpha = alpha;
       ctx.fillStyle = color;
       ctx.shadowColor = color;
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 14;
       ctx.beginPath();
       ctx.moveTo(0, -0.3);
       ctx.bezierCurveTo(0.5, -1.0, 1.2, -0.2, 0, 0.9);
@@ -275,22 +378,22 @@
     const colors = ["#ff2e63", "#ff5c8a", "#ff8fab", "#ff1744"];
 
     function createParticle(randomY = false) {
-      const isHeart = Math.random() < 0.55;
+      const isHeart = Math.random() < 0.6;
       return {
         x: Math.random() * canvas.width,
         y: randomY ? Math.random() * canvas.height : canvas.height + 20,
-        size: isHeart ? 4 + Math.random() * 6 : 1.5 + Math.random() * 2.5,
-        speedY: 0.35 + Math.random() * 0.9,
-        driftX: (Math.random() - 0.5) * 0.45,
+        size: isHeart ? 4 + Math.random() * 5.5 : 1.5 + Math.random() * 2.2,
+        speedY: 0.3 + Math.random() * 0.85,
+        driftX: (Math.random() - 0.5) * 0.4,
         wobble: Math.random() * Math.PI * 2,
-        wobbleSpeed: 0.015 + Math.random() * 0.025,
+        wobbleSpeed: 0.014 + Math.random() * 0.022,
         alpha: 0.35 + Math.random() * 0.65,
         color: colors[Math.floor(Math.random() * colors.length)],
         isHeart
       };
     }
 
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 48; i++) {
       particles.push(createParticle(true));
     }
 
@@ -328,7 +431,7 @@
     }
     animate();
 
-    // Simple soft ambient sound toggle (Web Audio API)
+    // Soft ambient sound toggle (Web Audio API)
     const soundToggle = document.getElementById("soundToggle");
     const soundOnIcon = soundToggle.querySelector(".sound-on");
     const soundOffIcon = soundToggle.querySelector(".sound-off");
@@ -347,7 +450,7 @@
           const osc = audioCtx.createOscillator();
           gainNode = audioCtx.createGain();
           osc.type = "sine";
-          osc.frequency.value = 174.61; // soft calm drone note
+          osc.frequency.value = 174.61;
           gainNode.gain.value = 0.03;
           osc.connect(gainNode);
           gainNode.connect(audioCtx.destination);
